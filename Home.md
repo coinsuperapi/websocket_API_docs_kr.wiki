@@ -109,7 +109,7 @@ $env/api/ws/v1/market/depth/$topicSymbol
 | bids         | 매입 깊이 데이터                             |
 | price        | 의뢰 가격                                 |
 | quantity     | 수량                                    |
-| stepValue    | 작은 폭도(남긴 항,null로 묵인하다. 이 항목을 무시할수 있다) |
+| stepValue    | 이 입력란은 삭제됩니다. 그것을 무시하십시오.|
 
  topic 실례： 
 
@@ -162,7 +162,7 @@ $env/api/ws/v1/market/orderBook/$topicSymbol/$step
 | bids       | 매입 깊이 데이터                                |
 | limitPrice | 의뢰가격,주의:화폐-화폐 거래는 정확도가 소수점 뒤 8자리이고 법정지폐의 정확도는 소주점뒤 2자리이다 |
 | quantity   | 수량, 주의: 정확도는 소수점 뒤 4자리이다                 |
-| amount     | 가격 금액(의뢰가격x수량),주의:화폐-화폐 거래는 정확도가 소수점 뒤 8자리이고 법정지폐의 정확도는 소주점뒤 2자리이다 |
+| amount     | 이 입력란은 삭제됩니다. 그것을 무시하십시오. |
 
  topic사례： 
 
