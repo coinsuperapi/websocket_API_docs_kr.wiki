@@ -234,7 +234,7 @@ exchange_ha_prod_hk/api/ws/v1/market/kline/BTC_USD/60000
 
  공능묘사: 
 
- 최신 거래 성사 시세 데이터(매번 최대로 20개를 추송할수있다)
+ 최신 거래 성사 시세 데이터(매번 최대로 50개를 추송할수있다)
 
  구독topic: 
 
