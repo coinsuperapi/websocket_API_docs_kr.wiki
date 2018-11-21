@@ -10,10 +10,11 @@ Websocket API는 거래센터가 외부 개발자를 상대하여 제공하는 �
 
 업그레이드 기록
 
-| 버전        | 시간       | 설명          | 작가     |
-| --------- | -------- | ----------- | ------ |
-| v1.0.0(β) | 20180726 | 새로 만든 파일    | liyong |
-| v1.0.1(β) | 20180809 | 조정host、port | liyong |
+| 버전        | 시간       | 설명                 | 작가     |
+| --------- | -------- | ------------------ | ------ |
+| v1.0.0(β) | 20180726 | 새로 만든 파일           | liyong |
+| v1.0.1(β) | 20180809 | 조정host、port        | liyong |
+| v1.0.2(β) | 20181107 | 신규 사용자 개인 정보 구독 기능 | liyong |
 
 ------
 
@@ -30,6 +31,8 @@ Websocket API는 거래센터가 외부 개발자를 상대하여 제공하는 �
 
 #### 구독 파라미터 약정
 
+##### 1.공개 시세 구독 파라미터
+
 ```
 1. 서버 도메인 네임과 포트：
    host:apimqtt.coinsuper.com
@@ -45,6 +48,27 @@ Websocket API는 거래센터가 외부 개발자를 상대하여 제공하는 �
 5. 구독topic:
    topic=$env$subTopic
    그중$env=exchange_ha_prod_hk，$subTopic 은 아래 상세 인터페이스 정의를 참고하세요
+```
+
+##### 2.사용자 개인 데이터 구독 파라미터
+
+```
+1. 서버 도메인 네임과 포트：
+   host:apimqtt.coinsuper.com
+   port:1883
+    (주의:javascript중 host:apiwss.coinsuper.com,port:443,isSSL:true를 사용하십시오)
+2. 클라이언트 ID：
+   clientId = $access_key
+   (주의：1.$access_key는 사용자가 API 권한을 개통한 후에 얻은 access_key 이다；2. 동일한 clientId하나의 링크에서만 사용할 수 있으며 여러 개의 topic을 구독할 수 있다.)
+3. 구독자 아이디(userName):
+   userName = api_private
+   (주의："api_private"는 고정 값이다)
+4. 구독자 식별 번호(userCode):
+   userCode=$email+","+$timeStamp+","+$sign
+    (주의：$sign=md5($access_key+","+$secret_key+","+$email+","+$timeStamp)， $email은 사용자 이메일，$timeStamp는 밀리초 단위의 타임 스탬프，$secret_key는 사용자가 API 권한을 개통한 후에 얻은 secret_key를 말한다)
+5. 구독topic:
+   topic=$env$subTopic
+   중 $env=exchange_ha_prod_hk，$subTopic아래 상세 정의 참고
 ```
 
 
@@ -99,17 +123,17 @@ $env/api/ws/v1/market/depth/$topicSymbol
 
  추송 필드 설명: 
 
-| 필드명          | 묘사                                    |
-| ------------ | ------------------------------------- |
-| symbol       | 거래쌍                                   |
-| depthPercent | 깊이 백분비                                |
-| asksMinPrice | 매출가                                   |
-| bidsMaxPrice | 매입가                                   |
-| asks         | 매출 깊이 데이터                             |
-| bids         | 매입 깊이 데이터                             |
-| price        | 의뢰 가격                                 |
-| quantity     | 수량                                    |
-| stepValue    | 이 입력란은 삭제됩니다. 그것을 무시하십시오.|
+| 필드명          | 묘사                        |
+| ------------ | ------------------------- |
+| symbol       | 거래쌍                       |
+| depthPercent | 깊이 백분비                    |
+| asksMinPrice | 매출가                       |
+| bidsMaxPrice | 매입가                       |
+| asks         | 매출 깊이 데이터                 |
+| bids         | 매입 깊이 데이터                 |
+| price        | 의뢰 가격                     |
+| quantity     | 수량                        |
+| stepValue    | 이 입력란은 삭제됩니다. 그것을 무시하십시오. |
 
  topic 실례： 
 
@@ -162,7 +186,7 @@ $env/api/ws/v1/market/orderBook/$topicSymbol/$step
 | bids       | 매입 깊이 데이터                                |
 | limitPrice | 의뢰가격,주의:화폐-화폐 거래는 정확도가 소수점 뒤 8자리이고 법정지폐의 정확도는 소주점뒤 2자리이다 |
 | quantity   | 수량, 주의: 정확도는 소수점 뒤 4자리이다                 |
-| amount     | 이 입력란은 삭제됩니다. 그것을 무시하십시오. |
+| amount     | 이 입력란은 삭제됩니다. 그것을 무시하십시오.                |
 
  topic사례： 
 
@@ -274,6 +298,142 @@ exchange_ha_prod_hk/api/ws/v1/market/tickers/BTC_USD
 
 ```
 [{"symbol":"BTC/USD","price":"6089.34","quantity":"0.4337","action":"BUY","timestamp":1532623321348},{"symbol":"BTC/USD","price":"6088.84","quantity":"0.0010","action":"BUY","timestamp":1532607467417},{"symbol":"BTC/USD","price":"6088.84","quantity":"0.2197","action":"SELL","timestamp":1532606712073},{"symbol":"BTC/USD","price":"6311.06","quantity":"0.1760","action":"BUY","timestamp":1532590562930},{"symbol":"BTC/USD","price":"6311.06","quantity":"0.0010","action":"SELL","timestamp":1532590547420},{"symbol":"BTC/USD","price":"6311.50","quantity":"0.8951","action":"SELL","timestamp":1532587958810},{"symbol":"BTC/USD","price":"6314.70","quantity":"0.0158","action":"SELL","timestamp":1532398791628},{"symbol":"BTC/USD","price":"6674.89","quantity":"0.0008","action":"SELL","timestamp":1532090050033},{"symbol":"BTC/USD","price":"6674.89","quantity":"0.0801","action":"SELL","timestamp":1531987659236},{"symbol":"BTC/USD","price":"6674.87","quantity":"0.2954","action":"SELL","timestamp":1531987655248},{"symbol":"BTC/USD","price":"6674.85","quantity":"0.1632","action":"SELL","timestamp":1531987653252},{"symbol":"BTC/USD","price":"6674.83","quantity":"0.1153","action":"SELL","timestamp":1531987651953},{"symbol":"BTC/USD","price":"6674.80","quantity":"0.2112","action":"SELL","timestamp":1531987651001},{"symbol":"BTC/USD","price":"6674.74","quantity":"0.2580","action":"SELL","timestamp":1531987646413},{"symbol":"BTC/USD","price":"6674.72","quantity":"0.1417","action":"SELL","timestamp":1531987643644},{"symbol":"BTC/USD","price":"6674.67","quantity":"0.2332","action":"SELL","timestamp":1531987642840},{"symbol":"BTC/USD","price":"6674.61","quantity":"0.1909","action":"BUY","timestamp":1531987599048},{"symbol":"BTC/USD","price":"6674.56","quantity":"0.1510","action":"BUY","timestamp":1531987571826},{"symbol":"BTC/USD","price":"6674.56","quantity":"0.0946","action":"BUY","timestamp":1531118165770},{"symbol":"BTC/USD","price":"6674.49","quantity":"0.1612","action":"BUY","timestamp":1531118165685}]
+```
+
+#### 2.사용자 개인 데이터
+
+##### 2.1 사용자 계정 자산 변경
+
+ 기능 설명: 
+
+계좌 변경 후의 자산 데이터 구독하기. 자산 관련 정보의 안전을 위해 자산 변동 푸시 인터페이스는 공식 API기술팀에 신청하고  통과되어야 정상 이용 가능합니다.( 주의: 해당 topic의 푸시 데이터는 누락되거나 중복 푸시 될 수 있습니다. )
+
+ 구독topic: 
+
+```
+$env/api/ws/personal/v1/asset/change/$email
+```
+
+ 요청 파라미터: 
+
+| 필드 네임 | 기입 유형 | 설명      |
+| ----- | ----- | ------- |
+| email | 필수 기입 | 사용자 이메일 |
+
+ 응답 파라미터: 
+
+| 필드 네임     | 설명      |
+| --------- | ------- |
+| userNo    | 사용자 번호  |
+| email     | 이메일     |
+| total     | 잔액      |
+| available | 가용 잔액   |
+| currency  | 자산 이름   |
+| utcUpdate | 업데이트 시간 |
+| timestamp | 조회 시간   |
+
+ 예시 요청： 
+
+```
+exchange_ha_prod_hk/api/ws/personal/v1/asset/change/demouser@demo.domain
+```
+
+ 알림 예시: 
+
+```
+{"asset":[{"available":0.738763122563248000000000000000,"currency":"BTC","total":1.306763122563248000000000000000,"utcUpdate":1542786801575},{"available":3226.058257880000000000000000000000,"currency":"USD","total":3226.058257880000000000000000000000,"utcUpdate":1542786801518}],"email":"demouser@demo.domain","timestamp":1542786802283,"userNo":"1600000000000000000"}
+```
+
+##### 2.2 주문 상태 변경
+
+ 기능 설명: 
+
+사용자의 주문 상태 변경 데이터 구독 (현재 새 주문 및 취소 두 가지 상태 알림만 지원. 주의: 해당 topic의 푸시 데이터는 누락되거나 중복 푸시 될 수 있습니다. ）
+
+ 구독topic: 
+
+```
+$env/ws/personal/v1/order/change/$email
+```
+
+ 요청 파라미터: 
+
+| 필드 네임 | 기입 유형 | 설명     |
+| ----- | ----- | ------ |
+| email | 필수 기입 | 사용자 이메 |
+
+ 응답 파라미터: 
+
+| 필드 네임             | 설명                           |
+| ----------------- | ---------------------------- |
+| symbol            | 거래 페어                        |
+| orderNo           | 주문 번호                        |
+| quantity          | 주문 수량                        |
+| quantityRemaining | 남은 수량                        |
+| priceLimit        | 주문 가격                        |
+| action            | 거래 유형 BUY-매수, SELL-매도        |
+| priceAverage      | 평균 거래 가격                     |
+| amount            | 주문 금액                        |
+| amountRemaining   | 남은 금액                        |
+| fee               | 수수료                          |
+| state             | 주문 상태  NEW:새 주문，CANCEL: 취소 됨 |
+| utcCreate         | 시간을 창조하다                     |
+| utcUpdate         | 업데이트 시간                      |
+
+ 예시 요청： 
+
+```
+exchange_ha_prod_hk/ws/personal/v1/order/change/demouser@demo.domain
+```
+
+ 알림 예시: 
+
+```
+{"action":"SELL","amount":"0.00000000","amountRemaining":"0.00000000","fee":"0.00004200","orderNo":"1616391691960328193","orderType":"MKT","priceAverage":"1234.56000000","priceLimit":"1234.56000000","quantity":"100.00000000","quantityRemaining":"99.97894000","state":"CANCEL","symbol":"ETC/BTC","utcCreate":"1541511242411","utcUpdate":"1541511806925"}
+```
+
+##### 2.3 성사된 거래 내역
+
+ 기능 설명: 
+
+사용자의 성사된 거래 내역 구독( 주의: 해당 topic의 푸시 데이터는 누락되거나 중복 푸시 될 수 있습니다. )
+
+ 구독topic: 
+
+```
+$env/ws/personal/v1/trade/change/$email
+```
+
+ 요청 파라미터: 
+
+| 필드 네임 | 기입 유형 | 설명      |
+| ----- | ----- | ------- |
+| email | 필수 기입 | 사용자 이메일 |
+
+ 응답 파라미터: 
+
+| 필드 네임     | 설명                            |
+| --------- | ----------------------------- |
+| dealNo    | 거래 번호                         |
+| orderNo   | 주문 번호                         |
+| orderType | 거래 유형 MKT-시장가，LMT-제한 가격       |
+| symbol    | 거래 페어                         |
+| matchType | 매치 유형：MAKER-피동 매치，TAKER-능동 매치 |
+| utcDeal   | 거래 타임 스탬프 (밀리 초)              |
+| quantity  | 거래 수량                         |
+| price     | 거래 가격                         |
+| action    | 거래 유형 BUY-매수, SELL-매도         |
+
+ 예시 요청： 
+
+```
+exchange_ha_prod_hk/ws/personal/v1/trade/change/demouser@demo.domain
+```
+
+ 알림 예시: 
+
+```
+{"action":"BUY","dealNo":"1616392748072460289","matchType":"TAKER","orderNo":"1616392747273428993","orderType":"MKT","price":"1234.56000000","quantity":"0.00081000","symbol":"ETC/BTC","utcDeal":"1541512249094"}
 ```
 
 
